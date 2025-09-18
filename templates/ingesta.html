@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Subir Calculator TRF</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- CSS externo -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='ingesta.css') }}">
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="tab" href="/datos">Volver a Carga</a>
+    <a class="tab" href="/dashboard">Ir al Dashboard</a>
+  </nav>
+
+  <div class="card">
+    <h2 class="title">Subir Calculator TRF (.csv)</h2>
+    <p class="muted">Este archivo se guarda como <code>uploads/current/tmo.csv</code> y alimenta el Dashboard.</p>
+
+    {% if msg %}
+      <div class="muted" style="margin-bottom:8px">{{ msg }}</div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" class="row">
+      <label>
+        Archivo (.csv)<br>
+        <input type="file" name="calculator" accept=".csv" required>
+      </label>
+      <button type="submit">Subir</button>
+    </form>
+  </div>
+</div>
+</body>
+</html>
+

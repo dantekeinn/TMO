@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Menú</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='menu_home.css') }}">
+</head>
+<body>
+  <!-- Fondo -->
+  <canvas id="bg"></canvas>
+
+  <!-- Menú circular -->
+  <nav id="menu" aria-label="Navegación circular">
+    <div id="indicator" aria-hidden="true">
+      <div class="center"></div>
+      <div class="border"></div>
+    </div>
+    <div id="center" aria-hidden="true">
+      <p>MENÚ</p>
+      <small>Inicio</small>
+    </div>
+  </nav>
+
+  <!-- ClipPath -->
+  <svg width="0" height="0" aria-hidden="true">
+    <defs>
+      <clipPath id="sector" clipPathUnits="objectBoundingBox">
+        <path d="M0.5,0.5 l0.5,0 A0.5,0.5 0 0,0 0.75,.066987298 z"></path>
+      </clipPath>
+    </defs>
+  </svg>
+
+  <!-- ✅ Inyectamos rutas de Flask AQUÍ (Jinja sí las evalúa) -->
+  <script>
+    window.appUrls = {
+      panel:   "{{ url_for('panel_view') }}",     // TMO -> panel
+      nomina:  "{{ url_for('nomina_view') }}",
+      metricas:"{{ url_for('metricas_view') }}",
+      gestor:  "{{ url_for('gestor_view') }}"
+    };
+  </script>
+
+  <!-- JS del menú -->
+  <script src="{{ url_for('static', filename='menu_home.js') }}"></script>
+</body>
+</html>

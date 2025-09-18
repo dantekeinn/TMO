@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Nómina & Objetivos</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Estilos: base del proyecto + específicos de esta vista -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='panel.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='datos.css') }}">
+</head>
+<body>
+
+  <!-- Tabs superiores (sin includes) -->
+  <div class="menu-wrap">
+    <nav class="tabs">
+      <a class="tab {% if request.path.startswith('/datos') %}active{% endif %}"
+         href="{{ url_for('datos') }}">
+        NÓMINA &amp; OBJETIVOS
+      </a>
+      <a class="tab {% if request.path.startswith('/ingesta') %}active{% endif %}"
+         href="{{ url_for('ingesta') }}">
+        SUBIR CALCULATOR TRF
+      </a>
+      <a class="tab {% if request.path.startswith('/dashboard') %}active{% endif %}"
+         href="{{ url_for('dashboard') }}">
+        DASHBOARD
+      </a>
+    </nav>
+  </div>
+
+  <main class="container">
+    <header class="hero">
+      <h1>Nómina &amp; Objetivos</h1>
+      <p class="muted">
+        Los archivos se guardan en
+        <code>data/baseline/nomina_base.xlsx</code> y
+        <code>data/baseline/objetivos_base.xlsx</code>. Las versiones anteriores
+        se archivan automáticamente.
+      </p>
+    </header>
+
+    <section class="card big">
+      <div class="grid-2">
+        <!-- Bloque Nómina -->
+        <div class="panel">
+          <h3 class="panel-title">Nómina (.xlsx/.csv)</h3>
+          <form class="row" method="post" enctype="multipart/form-data">
+            <label class="field">
+              <span>Seleccioná archivo</span>
+              <input type="file" name="nomina_base" accept=".xlsx,.csv">
+            </label>
+            <button class="btn primary" type="submit">Subir / Reemplazar</button>
+          </form>
+
+          <div class="status">
+            <span class="label">Estado</span>
+            {% if estado.nomina_ok %}
+              <span class="badge ok">OK</span>
+            {% else %}
+              <span class="badge warn">FALTA</span>
+            {% endif %}
+          </div>
+
+          <dl class="meta">
+            <div><dt>Filas</dt><dd>{{ estado.nom_rows }}</dd></div>
+            <div><dt>Columnas</dt><dd>{{ estado.nom_cols }}</dd></div>
+          </dl>
+        </div>
+
+        <!-- Bloque Objetivos -->
+        <div class="panel">
+          <h3 class="panel-title">Objetivos (.xlsx)</h3>
+          <form class="row" method="post" enctype="multipart/form-data">
+            <label class="field">
+              <span>Seleccioná archivo</span>
+              <input type="file" name="objetivos_base" accept=".xlsx">
+            </label>
+            <button class="btn primary" type="submit">Subir / Reemplazar</button>
+          </form>
+
+          <div class="status">
+            <span class="label">Estado</span>
+            {% if estado.objetivos_ok %}
+              <span class="badge ok">OK</span>
+            {% else %}
+              <span class="badge warn">FALTA</span>
+            {% endif %}
+          </div>
+
+          <dl class="meta">
+            <div><dt>Filas</dt><dd>{{ estado.obj_rows }}</dd></div>
+            <div><dt>Columnas</dt><dd>{{ estado.obj_cols }}</dd></div>
+          </dl>
+        </div>
+      </div>
+
+      <div class="actions">
+        <a class="btn" href="{{ url_for('ingesta') }}">Ir a Subir Calculator TRF</a>
+        <a class="btn" href="{{ url_for('dashboard') }}">Ir al Dashboard</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
+

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Panel TMO</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='panel.css') }}">
+</head>
+<body>
+  <!-- 🎨 Background animado -->
+  <canvas id="bg"></canvas>
+
+  <div class="wrap">
+    <div class="topbar fade-in">
+      <h2 class="title" style="margin:0">TMO</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a class="btn" href="/ingesta">ACTUALIZAR TMO</a>
+        <a class="btn" href="/datos">NÓMINA & OBJETIVOS</a>
+      </div>
+    </div>
+
+    <p class="muted fade-in">
+      Usa la Nómina & Objetivos de <code>data/baseline/</code> y la última actualizacion del pulse en <code>uploads/current/tmo.csv</code>.
+    </p>
+
+    <!-- KPI -->
+    <div class="kpi slide-up">
+      <div class="card"><div class="muted">AGENTES</div><div class="num">{{ kpi.agentes or 0 }}</div></div>
+    </div>
+
+    <!-- FILTROS -->
+    <div class="filters fade-in">
+      <input id="fNombre" type="text" placeholder="Filtrar por NOMBRE…">
+      <input id="fLider"  type="text" placeholder="Filtrar por LÍDER…">
+      <input id="fTmoMin" class="tiny" type="number" placeholder="TMO mín (seg)">
+      <input id="fTmoMax" class="tiny" type="number" placeholder="TMO máx (seg)">
+      <button id="btnOrdenTMO" class="btn" type="button">Ordenar por TMO</button>
+      <button id="btnLimpiar"  class="btn" type="button">Limpiar</button>
+    </div>
+
+    <div class="grid slide-up">
+      <!-- TABLA -->
+      <div class="table-wrap">
+        {% if columnas and tabla %}
+        <table id="tablaAgentes">
+          <thead>
+            <tr>
+              {% for h in columnas %}{% if h != 'Resultado' %}
+                <th data-col="{{ h }}"
+                    {% if 'TMO' in h or h in ['HOLD','TRANSF','ATN','ACW','BREAK'] %}class="num"{% endif %}>
+                  {{ h }}
+                </th>
+              {% endif %}{% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in tabla %}
+              <tr>
+                {% for h in columnas %}{% if h != 'Resultado' %}
+                  {% set v = r[h] %}
+                  <td class="{% if 'TMO' in h or h in ['HOLD','TRANSF','ATN','ACW','BREAK'] %}num mono{% endif %}">
+                    {# lógica de colores #}
+                    {% if h == 'TMO (seg)' %}
+                      {% set rr = r.get('Resultado') %}
+                      {% if rr == 'Óptimo' %}<span class="pill verde">{{ v }}</span>
+                      {% elif rr == 'Debajo' %}<span class="pill amarillo">{{ v }}</span>
+                      {% elif rr == 'Encima' %}<span class="pill rojo">{{ v }}</span>
+                      {% else %}{{ v }}{% endif %}
+                    {% elif h == 'BREAK' %}
+                      {% set rb = r.get('_RES_BREAK') %}
+                      {% if rb == 'Óptimo' %}<span class="pill verde">{{ v }}</span>
+                      {% elif rb == 'Debajo' %}<span class="pill amarillo">{{ v }}</span>
+                      {% elif rb == 'Encima' %}<span class="pill rojo">{{ v }}</span>
+                      {% else %}{{ v }}{% endif %}
+                    {% elif h == 'ACW' %}
+                      {% set ra = r.get('_RES_ACW') %}
+                      {% if ra == 'Óptimo' %}<span class="pill verde">{{ v }}</span>
+                      {% elif ra == 'Debajo' %}<span class="pill amarillo">{{ v }}</span>
+                      {% elif ra == 'Encima' %}<span class="pill rojo">{{ v }}</span>
+                      {% else %}{{ v }}{% endif %}
+                    {% elif h == 'HOLD' %}
+                      {% set rh = r.get('_RES_HOLD') %}
+                      {% if rh == 'Óptimo' %}<span class="pill verde">{{ v }}</span>
+                      {% elif rh == 'Debajo' %}<span class="pill amarillo">{{ v }}</span>
+                      {% elif rh == 'Encima' %}<span class="pill rojo">{{ v }}</span>
+                      {% else %}{{ v }}{% endif %}
+                    {% else %}
+                      {{ v if v is not none else '' }}
+                    {% endif %}
+                  </td>
+                {% endif %}{% endfor %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+          <div class="muted" style="padding:14px">Falta cargar el Calculator (o Nómina/Objetivos).</div>
+        {% endif %}
+      </div>
+
+      <!-- SIDEBAR -->
+      <aside class="card side slide-right">
+        <div class="side-head">TMO / LÍDERES – ISLAS · {{ hora_actual }}</div>
+        <div class="side-scroll">
+          {% if resumen_lideres and resumen_lideres|length > 0 %}
+            {% for grupo in resumen_lideres %}
+              <div>
+                <div class="block-title">
+                  <div>{{ grupo.servicio | upper }}</div>
+                  {% if grupo.resultado_prom == 'Óptimo' %}
+                    <div class="pill skill-pill verde">{{ grupo.prom_servicio }}</div>
+                  {% elif grupo.resultado_prom == 'Debajo' %}
+                    <div class="pill skill-pill amarillo">{{ grupo.prom_servicio }}</div>
+                  {% elif grupo.resultado_prom == 'Encima' %}
+                    <div class="pill skill-pill rojo">{{ grupo.prom_servicio }}</div>
+                  {% else %}
+                    <div class="pill skill-pill">{{ grupo.prom_servicio }}</div>
+                  {% endif %}
+                </div>
+                {% for item in grupo.lideres %}
+                <div class="side-row">
+                  <div style="font-weight:700">{{ item.lider }}</div>
+                  {% if item.resultado == 'Óptimo' %}
+                    <div class="right-pill pill verde">{{ item.tmo }}</div>
+                  {% elif item.resultado == 'Debajo' %}
+                    <div class="right-pill pill amarillo">{{ item.tmo }}</div>
+                  {% elif item.resultado == 'Encima' %}
+                    <div class="right-pill pill rojo">{{ item.tmo }}</div>
+                  {% else %}
+                    <div class="right-pill pill">{{ item.tmo }}</div>
+                  {% endif %}
+                </div>
+                {% endfor %}
+              </div>
+            {% endfor %}
+          {% else %}
+            <div class="muted" style="padding:12px">Sin datos para el resumen.</div>
+          {% endif %}
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ✅ rutas Flask disponibles en JS -->
+  <script>
+    window.appUrls = {
+      tmo: "{{ url_for('tmo_view') }}",
+      nomina: "{{ url_for('nomina_view') }}",
+      metricas: "{{ url_for('metricas_view') }}",
+      gestor: "{{ url_for('gestor_view') }}"
+    };
+  </script>
+
+  <script src="{{ url_for('static', filename='panel.js') }}"></script>
+</body>
+</html>

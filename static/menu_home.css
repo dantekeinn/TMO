@@ -1,0 +1,174 @@
+:root {
+  --size: 500px;
+  --center: 250px;
+  --gap: 4px;
+  --items: 4;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Inter, system-ui, Arial, sans-serif;
+  color: #e2e8f0;
+  overflow: hidden;
+}
+
+/* 🎨 Canvas de fondo */
+#bg {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: -1;
+}
+
+/* Menú circular */
+nav#menu {
+  width: var(--size);
+  height: var(--size);
+  position: relative;
+  border-radius: 50%;
+  filter: drop-shadow(0 10px 18px rgba(0,0,0,.35));
+  isolation: isolate;
+}
+
+/* Sectores con animación de entrada */
+#menu .item {
+  position: absolute;
+  inset: 0;
+  background: rgba(30, 30, 30, 0.35);
+  backdrop-filter: blur(8px);
+  color: #a8b0bf;
+  clip-path: url(#sector);
+  transform: rotate(var(--angle, 0deg)) scale(0);
+  border: 1px solid rgba(255,255,255,0.08);
+  transition: transform .5s ease, filter .25s ease;
+  animation: pop-in 0.6s forwards;
+}
+#menu .item::after {
+  content: "";
+  position: absolute;
+  right: 52%; top: 0; bottom: 0;
+  width: var(--gap);
+  background: rgba(255,255,255,0.05);
+  transform: rotate(90deg);
+}
+#menu .item:hover {
+  filter: brightness(1.6);
+  transform: rotate(var(--angle, 0deg)) scale(1.05);
+}
+
+/* Íconos */
+#menu .item i {
+  position: fixed;
+  right: calc(18% - 15px);
+  top: calc(32% - 18px);
+  width: 30px;
+  height: 36px;
+  font-size: 32px;
+  display: grid;
+  place-items: center;
+  transform: rotate(calc(var(--angle,0deg) * -1));
+  pointer-events: none;
+  color: #b9dfff;
+  transition: transform .3s ease, color .3s ease;
+}
+#menu .item:hover i {
+  color: #ffffff;
+  transform: scale(1.2);
+}
+
+/* Centro con glow */
+#menu #center {
+  position: fixed;
+  right: 50%; top: 50%;
+  transform: translate(50%, -50%);
+  width: var(--center);
+  height: var(--center);
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.9);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  z-index: 3;
+  box-shadow: 0 0 25px rgba(0, 200, 255, 0.2);
+}
+#menu #center p {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 4px;
+  margin: 0 0 6px;
+}
+#menu #center small {
+  font-size: 13px;
+  color: #9ab8d9;
+  letter-spacing: 2px;
+}
+
+/* Indicador */
+#menu #indicator {
+  display: none;
+  pointer-events: none;
+  position: fixed;
+  right: 50%; top: 50%;
+  transform: translate(50%, -50%) rotate(var(--indicator-angle, 0deg));
+  transition: transform 0.35s ease-in-out;
+  z-index: 3;
+}
+#menu #indicator .center {
+  position: fixed;
+  right: 50%; top: 50%;
+  transform: translate(50%, -50%);
+  width: var(--center);
+  height: var(--center);
+  border-radius: 50%;
+}
+#menu #indicator .center::after {
+  content: "";
+  position: absolute;
+  right: 50%; top: 50%;
+  transform: translate(50%, -50%);
+  border-bottom: 20px solid #fff;
+  border-left: 10px solid transparent;
+  border-right: 10px solid transparent;
+}
+#menu #indicator .border {
+  position: fixed;
+  right: 50%; top: 50%;
+  transform: translate(50%, -50%) rotate(calc(-30deg));
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  border: 3px solid transparent;
+  border-image: linear-gradient(45deg, #00c6ff, #0072ff) 1;
+  mask: linear-gradient(white 0 0) padding-box,
+        conic-gradient(white calc(100% / var(--items)), transparent 0%) border-box;
+}
+
+/* Animación de entrada */
+@keyframes pop-in {
+  0% { transform: rotate(var(--angle, 0deg)) scale(0); opacity: 0; }
+  100% { transform: rotate(var(--angle, 0deg)) scale(1); opacity: 1; }
+}
+
+/* Accesibilidad */
+#menu a:focus-visible {
+  outline: 2px dashed #60a5fa;
+  outline-offset: 6px;
+}
+
+/* Responsive */
+@media (max-width: 520px) {
+  :root {
+    --size: 360px;
+    --center: 200px;
+  }
+  #menu .item i { font-size: 26px; }
+}
